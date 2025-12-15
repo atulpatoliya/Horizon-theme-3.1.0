@@ -1,0 +1,238 @@
+<section class="collection-product-table">
+  <h2>
+    All Store Products
+    <small>({{ collections.all.products_count }} total)</small>
+  </h2>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          {% for block in section.blocks %}
+            <th>{{ block.settings.column_label }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% assign counter = 0 %}
+        {%- paginate collections.all.products by 1000 -%}
+          {% for product in collections.all.products %}
+            {% assign counter = counter | plus: 1 %}
+            <tr>
+              {% for block in section.blocks %}
+                <td>
+                  {% case block.type %}
+                    {% when 'index' %}
+                      {{ counter }}
+
+                    {% when 'title' %}
+                      <a href="{{ product.url }}" target="_blank">{{ product.title }}</a>
+
+                    {% when 'url' %}
+                      <a href="{{ product.url }}" target="_blank">{{ product.url }}</a>
+
+                    {% when 'id' %}
+                      <a
+                        href="https://admin.shopify.com/store/{{ shop.permanent_domain | remove: '.myshopify.com' }}/products/{{ product.id }}"
+                        target="_blank"
+                      >
+                        {{ product.id }}
+                      </a>
+                    {% when 'price' %}
+                      {% if product.price %}
+                        {{ product.price | money }}
+                      {% else %}
+                        No Price
+                      {% endif %}
+                    {% when 'options' %}
+                      {% if product.variants.size > 0 %}
+                        <ul>
+                          {% for variant in product.variants %}
+                            <li>
+                              {% for option_name in product.options %}
+                                <strong>{{ option_name }}:</strong>
+                                {{ variant.options[forloop.index0] }}
+                                {% unless forloop.last %} / {% endunless %}
+                              {% endfor %}
+                              — {{ variant.price | money }}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        No Options
+                      {% endif %}
+
+                    {% when 'variants' %}
+                      {% if product.variants.size > 0 %}
+                        <ul>
+                          {% for variant in product.variants %}
+                            <li>
+                              {{ variant.title }}
+                              {% if variant.price %}
+                                — {{ variant.price | money }}
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        No Variants
+                      {% endif %}
+
+                    {% when 'handle' %}
+                      {{ product.handle }}
+                    {% when 'variant_ids' %}
+                      {% if product.variants.size > 0 %}
+                        {% for variant in product.variants %}
+                          <a
+                            href="https://admin.shopify.com/store/{{ shop.permanent_domain | remove: '.myshopify.com' }}/products/{{ product.id }}/variants/{{ variant.id }}"
+                            target="_blank"
+                          >
+                            {{ variant.id }}
+                          </a>
+                          {% unless forloop.last %}<br>{% endunless %}
+                        {% endfor %}
+                      {% else %}
+                        No Variant IDs
+                      {% endif %}
+
+                    {% when 'tags' %}
+                      {% if product.tags.size > 0 %}
+                        {{ product.tags | join: ', ' }}
+                      {% else %}
+                        No Tags
+                      {% endif %}
+
+                    {% when 'collections' %}
+                      {% if product.collections.size > 0 %}
+                        {% for coll in product.collections %}
+                          <a href="{{ coll.url }}" target="_blank">{{ coll.title }}</a>
+                          {% unless forloop.last %}, {% endunless %}
+                        {% endfor %}
+                      {% else %}
+                        No Collections
+                      {% endif %}
+
+                    {% when 'description' %}
+                      {% if product.description != blank %}
+                        {{ product.description | strip_html }}
+                      {% else %}
+                        No Description
+                      {% endif %}
+
+                    {% when 'image_url' %}
+                      {% if product.images.size > 0 %}
+                        {% for image in product.images %}
+                          <a href="{{ image.src | img_url: 'master' }}" target="_blank">{{ image.src }}</a>
+                          {% unless forloop.last %}<br>{% endunless %}
+                        {% endfor %}
+                      {% else %}
+                        No Images
+                      {% endif %}
+
+                    {% when 'image_name' %}
+                      {% if product.images.size > 0 %}
+                        {% for image in product.images %}
+                          {% assign img_last = image.src | split: '/' | last %}
+                          {% assign img_clean = img_last | split: '?' | first %}
+                          {% assign name_without_ext = img_clean
+                            | replace: '.jpg', ''
+                            | replace: '.jpeg', ''
+                            | replace: '.png', ''
+                            | replace: '.webp', ''
+                            | replace: '.gif', ''
+                          %}
+                          <a
+                            href="https://admin.shopify.com/store/{{ shop.permanent_domain }}/content/files?query={{ name_without_ext }}"
+                            target="_blank"
+                          >
+                            {{ name_without_ext }}
+                          </a>
+                          {% unless forloop.last %}<br>{% endunless %}
+                        {% endfor %}
+                      {% else %}
+                        No Images
+                      {% endif %}
+
+                    {% when 'image_format' %}
+                      {% if product.images.size > 0 %}
+                        {% for image in product.images %}
+                          {{ image.src | split: '.' | last | split: '?' | first }}
+                          {% unless forloop.last %}<br>{% endunless %}
+                        {% endfor %}
+                      {% else %}
+                        No Images
+                      {% endif %}
+                  {% endcase %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        {%- endpaginate -%}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .collection-product-table h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+  }
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #ddd;
+    overflow-y: auto;
+  }
+  .collection-product-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .collection-product-table th,
+  .collection-product-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    font-size: 14px;
+    word-break: break-all;
+    vertical-align: top;
+  }
+  .collection-product-table thead th {
+    position: sticky;
+    top: 0;
+    background: #f5f5f5;
+    z-index: 2;
+  }
+  .collection-product-table a {
+    color: #007bff;
+    text-decoration: none;
+  }
+  .collection-product-table a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "All Products Table",
+  "settings": [],
+  "blocks": [
+    { "type": "index", "name": "Row Number", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "#" }] },
+    { "type": "title", "name": "Product Title", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Product Title" }] },
+    { "type": "handle", "name": "Product Handle", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Product Handle" }] },
+    { "type": "url", "name": "Product URL", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Product URL" }] },
+    { "type": "id", "name": "Product ID", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Product ID" }] },
+    { "type": "price", "name": "Product Price", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Product Price" }] },
+    { "type": "options", "name": "Options", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Options" }] },
+    { "type": "variants", "name": "Variants", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Variants" }] },
+    { "type": "variant_ids", "name": "Variant IDs", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Variant IDs" }] },
+    { "type": "tags", "name": "Tags", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Tags" }] },
+    { "type": "collections", "name": "Collections", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Collections" }] },
+    { "type": "description", "name": "Description", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Description" }] },
+    { "type": "image_url", "name": "Image URL", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Image URL" }] },
+    { "type": "image_name", "name": "Image Name", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Image Name" }] },
+    { "type": "image_format", "name": "Image Format", "settings": [{ "type": "text", "id": "column_label", "label": "Column Label", "default": "Image Format" }] }
+  ],
+  "presets": [{ "name": "All Products Table" }]
+}
+{% endschema %}
